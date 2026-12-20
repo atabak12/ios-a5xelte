@@ -1,0 +1,23 @@
+name: herolte-loader
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install cross compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu
+      - name: Build loader images
+        run: |
+          cd shim/herolte
+          CROSS=aarch64-linux-gnu- sh build.sh
+          ls -l out/*.Image
+      - uses: actions/upload-artifact@v4
+        with:
+          name: herolte-loader
+          path: |
+            shim/herolte/out/probe.Image
+            shim/herolte/out/xnu_boot.Image
